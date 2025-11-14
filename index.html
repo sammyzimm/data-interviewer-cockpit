@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Interviewer Management Cockpit</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Data Interviewer Management Cockpit</h1>
+        </header>
+
+        <!-- Navigation Tabs -->
+        <nav class="tabs">
+            <button class="tab-button active" data-tab="eligible">Eligible Not Trained</button>
+            <button class="tab-button" data-tab="paused">0 Limits 60+ Days</button>
+            <button class="tab-button" data-tab="leaderboard">Leaderboard</button>
+            <!-- <button class="tab-button" data-tab="summary">Summary</button> -->
+            <button class="tab-button" data-tab="lookup">Lookup</button>
+            <button class="tab-button" data-tab="history">History</button>
+        </nav>
+
+        <!-- TAB 1: Eligible But Not Trained -->
+        <div class="tab-content active" id="eligible-content">
+            <h2>Eligible But Not Trained</h2>
+            <p class="description">
+                Active Data Insights employees who meet interviewing criteria but are not yet in any pool.
+                <br><strong>Criteria:</strong> C7+ with 3+ months tenure OR M4+ (no tenure requirement)
+            </p>
+            
+            <div class="stats-summary">
+                <div class="stat-card">
+                    <h4>Total Eligible</h4>
+                    <p id="eligible-count">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>C7+ (3+ months)</h4>
+                    <p id="eligible-c7-count">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>M4+ Managers</h4>
+                    <p id="eligible-mgr-count">0</p>
+                </div>
+            </div>
+
+            <div class="filters-section">
+                <h3>Filter by Subdiscipline</h3>
+                <div class="filter-controls">
+                    <label class="checkbox-label">
+                        <input type="checkbox" class="subdisc-filter" value="all" checked>
+                        <span>All Subdisciplines</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" class="subdisc-filter" value="Data Engineering">
+                        <span>Data Engineering</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" class="subdisc-filter" value="Product Data Science">
+                        <span>Product Data Science</span>
+                    </label>
+                    <label class="checkbox-label">
+                        <input type="checkbox" class="subdisc-filter" value="Business Analytics">
+                        <span>Business Analytics</span>
+                    </label>
+                </div>
+                <button id="apply-eligible-filters" class="apply-btn">Apply Filters</button>
+                
+                <h3 style="margin-top: 30px;">Sort</h3>
+                <div class="filter-row">
+                    <label>Sort by:</label>
+                    <select id="eligible-sort">
+                        <option value="subdiscipline">Subdiscipline</option>
+                        <option value="name">Name</option>
+                        <option value="tenure">Tenure (Years)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-container" id="eligible-table"></div>
+        </div>
+
+        <!-- TAB 2: Interviewers with 0 Limits for 60+ Days -->
+        <div class="tab-content" id="paused-content">
+            <h2>Interviewers with 0 Limits for 60+ Days</h2>
+            <p class="description">
+                Active Data Insights interviewers whose daily OR weekly interviewing limits have been set to 0 
+                for 60+ consecutive days.
+            </p>
+            
+            <div class="stats-summary">
+                <div class="stat-card">
+                    <h4>Total with 0 Limits 60+ Days</h4>
+                    <p id="paused-count">0</p>
+                </div>
+            </div>
+
+            <div class="filters-section">
+                <h3>Filter by Pool</h3>
+                <div class="filter-row">
+                    <label>Pool:</label>
+                    <select id="paused-pool-filter">
+                        <option value="all">All Pools</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="table-container" id="paused-table"></div>
+        </div>
+
+        <!-- TAB 3: Leaderboard -->
+        <div class="tab-content" id="leaderboard-content">
+            <h2>Interview Activity Leaderboard</h2>
+            <p class="description">
+                Interview activity by subdiscipline with filters for time range and interview type.
+            </p>
+
+            <div class="filters-section">
+                <h3>Filters</h3>
+                
+                <div class="filter-row">
+                    <label>Time Range:</label>
+                    <select id="time-range-filter">
+                        <option value="all">All Time</option>
+                        <option value="last-month" selected>Last Complete Month</option>
+                        <option value="last-30">Last 30 Days</option>
+                        <option value="last-60">Last 60 Days</option>
+                        <option value="last-90">Last 90 Days</option>
+                        <option value="custom">Custom Range</option>
+                    </select>
+                </div>
+
+                <div class="filter-row" id="custom-date-range" style="display: none;">
+                    <label>Start Date:</label>
+                    <input type="date" id="start-date">
+                    <label>End Date:</label>
+                    <input type="date" id="end-date">
+                </div>
+
+                <div class="filter-row">
+                    <label>Subdiscipline:</label>
+                    <select id="subdisc-leaderboard-filter">
+                        <option value="all">All Subdisciplines</option>
+                        <option value="Data Engineering">Data Engineering</option>
+                        <option value="Product Data Science">Product Data Science</option>
+                        <option value="Business Analytics">Business Analytics</option>
+                        <option value="Management">Management</option>
+                    </select>
+                </div>
+
+                <div class="filter-row">
+                    <label>Interview Type:</label>
+                    <div class="filter-controls interview-type-grid">
+                        <label class="checkbox-label">
+                            <input type="checkbox" class="interview-type-filter" value="all" checked>
+                            <span>All Types</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" class="interview-type-filter" value="Pair Programming">
+                            <span>Pair Programming</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" class="interview-type-filter" value="Technical Deep Dive">
+                            <span>Technical Deep Dive</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" class="interview-type-filter" value="Technical Problem Solving">
+                            <span>Technical Problem Solving</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" class="interview-type-filter" value="Initial Vetting">
+                            <span>Initial Vetting</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" class="interview-type-filter" value="Data Interpretation">
+                            <span>Data Interpretation</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" class="interview-type-filter" value="Leadership Journey">
+                            <span>Leadership Journey</span>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" class="interview-type-filter" value="Team Placement">
+                            <span>Team Placement</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button id="apply-leaderboard-filters" class="apply-btn">Apply Filters</button>
+            </div>
+
+            <div class="stats-summary">
+                <div class="stat-card">
+                    <h4>Total Interviews</h4>
+                    <p id="leaderboard-total">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>Active Interviewers</h4>
+                    <p id="leaderboard-count">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>Avg per Interviewer</h4>
+                    <p id="leaderboard-avg">0</p>
+                </div>
+            </div>
+
+            <div class="leaderboard" id="leaderboard-table"></div>
+            
+            <div class="chart-section">
+                <h3>Top 20 Interviewers</h3>
+                <div class="chart-container">
+                    <canvas id="leaderboard-chart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: Summary -->
+        <div class="tab-content" id="summary-content">
+            <h2>Summary by Subdiscipline</h2>
+            <p class="description">
+                Average interviews per trained interviewer and top 10 contributors by subdiscipline.
+            </p>
+
+            <div class="summary-grid" id="summary-grid">
+                <!-- Will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- TAB 5: Lookup -->
+        <div class="tab-content" id="lookup-content">
+            <h2>Interviewer Lookup</h2>
+            <p class="description">
+                Search for an individual interviewer to view their pool memberships and interview activity.
+            </p>
+
+            <div class="lookup-search-section">
+                <h3>Search Interviewer</h3>
+                <div class="search-container">
+                    <input 
+                        type="text" 
+                        id="interviewer-search" 
+                        placeholder="Start typing interviewer name..."
+                        autocomplete="off"
+                    >
+                    <div id="search-suggestions" class="search-suggestions"></div>
+                </div>
+                
+                <div style="margin-top: 25px;">
+                    <h3>Time Range</h3>
+                    <div class="filter-row">
+                        <label>Show interviews from:</label>
+                        <select id="lookup-time-range">
+                            <option value="all">All Time</option>
+                            <option value="last-month" selected>Last Complete Month</option>
+                            <option value="last-30">Last 30 Days</option>
+                            <option value="last-60">Last 60 Days</option>
+                            <option value="last-90">Last 90 Days</option>
+                            <option value="custom">Custom Range</option>
+                        </select>
+                    </div>
+                    <div class="filter-row" id="lookup-custom-date-range" style="display: none;">
+                        <label>Start Date:</label>
+                        <input type="date" id="lookup-start-date">
+                        <label>End Date:</label>
+                        <input type="date" id="lookup-end-date">
+                    </div>
+                </div>
+            </div>
+
+            <div id="lookup-results" class="lookup-results">
+                <p class="no-data">Search for an interviewer to view their details.</p>
+            </div>
+        </div>
+
+        <!-- TAB 6: History -->
+        <div class="tab-content" id="history-content">
+            <h2>Action History</h2>
+            <p class="description">
+                View all actions taken on eligible employees (Action, Snooze, Dismiss).
+            </p>
+
+            <div class="history-controls">
+                <div class="filters-section">
+                    <h3>Filter by Action Type</h3>
+                    <div class="filter-row">
+                        <label>Show:</label>
+                        <select id="history-action-filter">
+                            <option value="all">All Actions</option>
+                            <option value="action">Action Only</option>
+                            <option value="snooze">Snooze Only</option>
+                            <option value="dismiss">Dismiss Only</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="export-section">
+                    <button id="export-log-btn" class="apply-btn">Export Log as JSON</button>
+                </div>
+            </div>
+
+            <div class="stats-summary">
+                <div class="stat-card">
+                    <h4>Total Actions</h4>
+                    <p id="history-total">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>Currently Snoozed</h4>
+                    <p id="history-snoozed">0</p>
+                </div>
+                <div class="stat-card">
+                    <h4>Dismissed</h4>
+                    <p id="history-dismissed">0</p>
+                </div>
+            </div>
+
+            <div class="table-container" id="history-table"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
